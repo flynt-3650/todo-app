@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Ruff
+        run: |
+          ruff check .
+          ruff format --check .
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Pytest
+        run: python -m pytest --cov-report=xml --cov-report=html
+      - name: Coverage report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: htmlcov/
+          retention-days: 14
+          if-no-files-found: warn
+
+  docker:
+    name: Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Validate Compose file
+        run: docker compose config --quiet
+      - name: Build image
+        run: docker compose build
+      - name: Install test dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Start the stack
+        run: docker compose up -d --wait
+      - name: E2E test against the real stack
+        run: python -m pytest tests/e2e/test_docker_stack.py -m docker --no-cov
+      - name: Stop the stack
+        if: ${{ !cancelled() }}
+        run: docker compose down --volumes
+
+  # Итоговая проверка для защиты ветки: зелёная, только когда зелёные все job выше.
+  required:
+    name: Repository checks
+    needs: [lint, test, docker]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require all checks to succeed
+        env:
+          LINT: ${{ needs.lint.result }}
+          TESTS: ${{ needs.test.result }}
+          DOCKER: ${{ needs.docker.result }}
+        run: |
+          for result in "$LINT" "$TESTS" "$DOCKER"; do
+            test "$result" = success || exit 1
+          done

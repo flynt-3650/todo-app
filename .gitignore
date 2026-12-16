@@ -1,0 +1,44 @@
+# Байткод
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Сборка и упаковка
+build/
+dist/
+*.egg-info/
+
+# Виртуальные окружения
+.venv/
+.venvs/
+venv/
+env/
+node_modules/
+
+# Тесты и покрытие
+.pytest_cache/
+.hypothesis/
+.ruff_cache/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+*.sqlite3
+*.db
+
+# Tox
+.tox/
+
+# MkDocs
+site/
+
+# IDE и ОС
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Локальное окружение и секреты
+.env
+.env.*
+!.env.example

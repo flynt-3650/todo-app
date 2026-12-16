@@ -1,0 +1,43 @@
+name: Задача
+description: Функциональность, существенный дефект или техническое улучшение
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Описание работы
+      description: Что нужно изменить и почему; для дефекта — воспроизведение.
+    validations:
+      required: true
+  - type: input
+    id: assignee
+    attributes:
+      label: Исполнитель
+      description: Личный @login; также назначьте Assignee в GitHub.
+    validations:
+      required: true
+  - type: input
+    id: subsystem
+    attributes:
+      label: Подсистема и модули
+      placeholder: app/api/, app/services/, tests/
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Ожидаемый результат
+      description: Наблюдаемое поведение после завершения работы.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Критерии завершённости
+      description: Проверяемые условия, тесты, документация, миграции при изменении схемы БД.
+      placeholder: |
+        - [ ] Реализовано ожидаемое поведение
+        - [ ] Добавлены и проходят подходящие тесты
+        - [ ] Документация актуальна
+        - [ ] Миграции добавлены и проверены либо не требуются (объяснить)
+    validations:
+      required: true
